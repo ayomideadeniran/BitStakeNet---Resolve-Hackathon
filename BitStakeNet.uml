@@ -1,0 +1,58 @@
+@startuml
+title Prediction Market dApp: Full Lifecycle (BTC -> Starknet -> Market -> BTC)
+
+actor "Alice" as A
+participant "BTC Wallet" as W
+participant "Garden Relayer" as R
+database "Bitcoin Network" as BTC
+participant "Starknet Bridge" as Bridge
+participant "Starknet Wallet" as SW
+participant "Prediction Market" as PM
+participant "Oracle" as O
+
+== Stage 1: Bridging BTC into Starknet ==
+
+A -> SW: 1. Request quote via dApp
+SW -> R: 2. Get deposit address
+R --> SW: 
+SW --> A: Shows address
+
+A -> W: 3. Send BTC
+W -> BTC: 4. Broadcast TX
+note right of BTC: Transaction confirms
+
+R -> BTC: 5. Monitor for proof
+R -> Bridge: 6. Submit proof
+Bridge -> SW: 7. Mint gBTC
+note right of SW: Alice has gBTC
+
+== Stage 2: Using gBTC in the Market ==
+
+A -> SW: 8. Approve PM to spend gBTC
+SW -> Bridge: 9. approve(PM, amount)
+A -> PM: 10. stake(gBTC, "YES")
+PM -> Bridge: 11. transferFrom(A, gBTC)
+PM -> SW: 12. Mint "YES-Shares"
+note right of PM: gBTC locked in pool
+
+== Stage 3: Resolution and Settlement ==
+
+O -> PM: 13. Report result ("YES")
+PM -> PM: 14. Set outcome
+
+A -> PM: 15. redeemWinnings()
+PM -> SW: 16. Burn YES-Shares
+PM -> SW: 17. Transfer winnings (gBTC)
+note right of SW: Alice has winning gBTC
+
+== Stage 4: Bridging Back to Bitcoin ==
+
+A -> SW: 18. Initiate bridgeOut
+SW -> Bridge: 19. burn(gBTC)
+Bridge -> R: 20. Emit event
+
+R -> BTC: 21. Broadcast unlock TX
+BTC -> W: 22. Final BTC payout
+note right of W: Alice receives native BTC
+
+@enduml

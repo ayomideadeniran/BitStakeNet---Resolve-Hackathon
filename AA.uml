@@ -1,0 +1,58 @@
+@startuml
+|Sequencer|
+start
+floating note right
+  when it's the sequencer's turn
+  to provide a batch
+end note
+:Pick txns for batch;
+
+|Sequencer|
+while (all txns validated?) is (no)
+floating note right
+    for all picked transactions
+endnote
+  :pick txn;
+  |OS|
+  :Validate nonce;
+  if (nonce is invalid?) then (yes)
+    :Reject txn;
+  else (no)
+    |Account Contract|
+    :Validate txn;
+    |OS|
+    if (txn is valid?) then (yes)
+      |Paymaster|
+      :Validate txn for account;
+      |OS|
+      if (txn is valid?) then (yes)
+         :Pay for txn;
+         note left
+          Paymaster pays
+         endnote
+         |Account Contract|
+         :Execute txn;
+         |OS|
+         if (execution successful?) then (yes)
+          :Add txn and outputs to batch;
+         else (no)
+          :Add txn failure to batch;
+         endif
+      else (no)
+        :Reject txn;
+      endif
+      |Paymaster|
+      :Post Op;
+    else (no)
+      |OS|
+      :Reject txn;
+    endif
+    
+  endif
+endwhile (yes)
+
+
+|Sequencer|
+:Produce Proof;
+end
+@enduml

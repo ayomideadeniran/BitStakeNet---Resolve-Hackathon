@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "variant": {
+    "type": "argent",
+    "version": 1,
+    "owner": "0x60c38f8f5c3bc1181565d3b8eebd41c86ed08fd7b702f8ae451e45ef49ee7e8",
+    "guardian": "0x0"
+  },
+  "deployment": {
+    "status": "deployed",
+    "class_hash": "0x36078334509b514626504edc9fb252328d1a240e4e948bef8d0c08dff45927f",
+    "address": "0x2f02356893365d8fc0f91663a0dae38a3f2690b616026bc52d1d4c126e008e7"
+  }
+}
